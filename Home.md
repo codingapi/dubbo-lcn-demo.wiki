@@ -73,83 +73,18 @@ CREATE TABLE `t_test` (
      <dependency>
         <groupId>com.codingapi</groupId>
         <artifactId>transaction-dubbo</artifactId>
-        <version>4.0.1</version>
+        <version>${lcn.last.version}</version>
     </dependency>
 
     <dependency>
         <groupId>com.codingapi</groupId>
         <artifactId>tx-plugins-db</artifactId>
-        <version>4.0.1</version>
+        <version>${lcn.last.version}</version>
     </dependency>
 
 ```
 
-2. 设置代理连接池
-
-```
-    <!--mysql-->
-    <bean name="dataSource" class="com.alibaba.druid.pool.DruidDataSource" init-method="init" destroy-method="close">
-        <property name="url" value="jdbc:mysql://127.0.0.1:3306/test?useUnicode=true&amp;characterEncoding=utf8"/>
-        <property name="username" value="root"/>
-        <property name="password" value="root"/>
-        <!-- 初始化连接大小 -->
-        <property name="initialSize" value="5"/>
-        <!-- 连接池最大并发使用连接数量 -->
-        <property name="maxActive" value="50"/>
-        <!-- 连接池最小空闲 -->
-        <property name="minIdle" value="1"/>
-        <!-- 获取连接最大等待时间 -->
-        <property name="maxWait" value="60000"/>
-        <!-- 打开pscache功能  在mysql5.5以上版本支持 -->
-        <property name="poolPreparedStatements" value="true"/>
-        <!-- 指定每个连接上的pscache的大小 -->
-        <property name="maxPoolPreparedStatementPerConnectionSize" value="33"/>
-        <property name="validationQuery" value="select 1"/>
-        <property name="testOnBorrow" value="false"/>
-        <!-- 归还连接时执行validationQuery  ，检测是否有效，设置为true这样会降低性能 -->
-        <property name="testOnReturn" value="false"/>
-        <!-- 申请链接的时间是否检测 -->
-        <property name="testWhileIdle" value="true"/>
-        <!-- 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒 -->
-        <property name="timeBetweenEvictionRunsMillis" value="60000"/>
-        <!-- 配置一个连接在池中最小生存的时间，单位是毫秒 -->
-        <property name="minEvictableIdleTimeMillis" value="25200000"/>
-        <!-- 打开超过时间限制是否回收功能 -->
-        <property name="removeAbandoned" value="true"/>
-        <!-- 超过多长时间 1800秒，也就是30分钟 -->
-        <property name="removeAbandonedTimeout" value="1800"/>
-        <!-- 关闭abanded连接时输出错误日志 -->
-        <property name="logAbandoned" value="true"/>
-        <!-- 监控数据库 -->
-        <property name="filters" value="stat"/>
-        <!--<property name="filters" value="mergeStat"/>-->
-        <!-- 慢sql监控 10毫秒 -->
-        <!--<property name="connectionProperties" value="druid.stat.slowSqlMillis=10" />-->
-    </bean>
-
-
-    <!-- LCN的代理连接池 -->
-    <bean name="lcnDataSourceProxy" class="com.codingapi.tx.datasource.relational.LCNTransactionDataSource">
-        <property name="dataSource" ref="dataSource"/>
-        <property name="maxCount" value="20"/>
-    </bean>
-
-
-    <!-- 注入LCN的代理连接池 -->
-    <bean id="transactionManager"
-          class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
-        <property name="dataSource" ref="lcnDataSourceProxy" />
-    </bean>
-
-
-    <tx:annotation-driven order="2" transaction-manager="transactionManager"/>
-    
-
-
-```
-
-
-3. 添加tx.properties配置
+2. 添加tx.properties配置
 
 ```
 
@@ -159,41 +94,7 @@ url=http://127.0.0.1:8899/tx/manager/
 ```
 
 
-4. 添加切面事务拦截与order级别
-
-```
-package com.demo.interceptor;
-
-import com.codingapi.tx.dubbo.interceptor.TxManagerInterceptor;
-import org.aspectj.lang.ProceedingJoinPoint;
-import org.aspectj.lang.annotation.Around;
-import org.aspectj.lang.annotation.Aspect;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.Ordered;
-import org.springframework.stereotype.Component;
- 
-@Aspect
-@Component
-public class TxTransactionInterceptor  implements Ordered{
-
-    @Autowired
-    private TxManagerInterceptor txManagerInterceptor;
-
-    @Override
-    public int getOrder() {
-        return 1;
-    }
-
-    @Around("execution(* com.demo.service.impl.*Impl.*(..))")
-    public Object around(ProceedingJoinPoint point)throws Throwable{
-        return txManagerInterceptor.around(point);
-    }
-}
-
-
-```
-
-5. 配置dubbo
+3. 配置dubbo
 
 
 ```
@@ -215,19 +116,7 @@ public class TxTransactionInterceptor  implements Ordered{
 
 ```
 
-filer 路径/META-INF/dubbo/com.alibaba.dubbo.rpc.Filter
-
-内容为：
-
-```
-transactionFilter=com.codingapi.tx.dubbo.filter.TransactionFilter
-
-```
-
-![](readme/filter.png)
-
-
-6. 添加com.codingapi.tx包路径的bean扫描
+4. 添加com.codingapi.tx包路径的bean扫描
 
 ```
     <context:component-scan base-package="com.codingapi.tx.*"/>
