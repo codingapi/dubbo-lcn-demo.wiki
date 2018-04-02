@@ -102,14 +102,11 @@ url=http://127.0.0.1:8899/tx/manager/
     <dubbo:application name="mybatis_demo1"   />
 
     <!--所有参与分布式事务的模块以及TxManager都必须要在同一个服务下-->
-    <dubbo:registry protocol="zookeeper" address="127.0.0.1:2181" />
+    <dubbo:registry protocol="zookeeper" address="127.0.0.1:2181" port="20882" />
 
     <!--只要存在远程调用其他模块都需添加Filter配置-->
     <dubbo:consumer  filter="transactionFilter" />
-
-    <!--LCN框架读取dubbo配置，因此必须要填写该配置信息-->
-    <dubbo:provider delay="-1" timeout="6000" port="20881"  retries="0"/>
-
+ 
     <dubbo:reference interface="com.demo.service.Test2Service" id="test2Service" />
 
     <dubbo:protocol accesslog="true" name="dubbo"  host="127.0.0.1" />
